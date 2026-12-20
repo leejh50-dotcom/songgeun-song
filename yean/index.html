@@ -77,40 +77,86 @@ $('cast').addEventListener('click',async()=>{
 
 const movieName='선성_예안의_노래.mp4';
 const isWeb=location.protocol==='https:'||location.protocol==='http:';
-function downloadSong(){const a=document.createElement('a');a.href=mediaUrl;a.download=movieName;document.body.append(a);a.click();a.remove()}
-$('save').addEventListener('click',downloadSong);
-async function copyUrl(){try{await navigator.clipboard.writeText(location.href);notify('재생 주소를 복사했습니다.')}catch(e){notify('주소창에서 주소를 직접 복사해 주세요.')}}
-function canShareFile(f){try{return typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[f]})}catch(e){return false}}
-async function sendFile(f){try{await navigator.share({files:[f],title:'송근의 노래'})}catch(e){if(e.name!=='AbortError')notify('직접 공유할 수 없습니다. 노래를 저장한 뒤 첨부하세요.')}}
-async function sendUrl(){try{await navigator.share({title,text:'선성 예안의 노래 · 송근의 노래',url:location.href})}catch(e){if(e.name!=='AbortError')copyUrl()}}
-
+const ua=navigator.userAgent||'';
+const isIOS=/iPad|iPhone|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isKakao=/KAKAOTALK/i.test(ua);
 let cachedFile=null, preparing=null;
 const supportsShare=typeof navigator.share==='function'&&typeof navigator.canShare==='function';
 function prepareShare(){
- if(!supportsShare)return;
- if(embeddedMovie){cachedFile=new File([embeddedMovie],movieName,{type:'video/mp4'});return}
- if(preparing||cachedFile)return;
+ if(cachedFile)return Promise.resolve(cachedFile);
+ if(preparing)return preparing;
+ if(embeddedMovie){cachedFile=new File([embeddedMovie],movieName,{type:'video/mp4'});return Promise.resolve(cachedFile)}
  preparing=fetch(mediaUrl).then(r=>{if(!r.ok)throw Error('download');return r.blob()})
- .then(blob=>{cachedFile=new File([blob],movieName,{type:'video/mp4'})})
- .catch(()=>{}).finally(()=>{preparing=null});
+ .then(blob=>{if(!blob.size)throw Error('empty');cachedFile=new File([blob],movieName,{type:'video/mp4'});return cachedFile})
+ .catch(()=>null).finally(()=>{preparing=null});
+ return preparing;
 }
-function fallbackShare(){
- openDialog('노래 공유',p=>{
-  para(p,'이 기기에서는 노래 파일 직접 공유를 사용할 수 없습니다. MP4를 저장한 뒤 카카오톡·메일·문자에 첨부하세요.');
-  action(p,'노래 MP4 저장',downloadSong);
-  if(isWeb){if(typeof navigator.share==='function')action(p,'재생 주소 공유',sendUrl);action(p,'재생 주소 복사',copyUrl)}
+function downloadSong(){
+ const a=document.createElement('a');a.href=mediaUrl;a.download=movieName;document.body.append(a);a.click();a.remove();
+}
+async function copyUrl(){try{await navigator.clipboard.writeText(location.href);notify('재생 주소를 복사했습니다.')}catch(e){notify('주소창에서 주소를 직접 복사해 주세요.')}}
+function canShareFile(f){try{return !!f&&supportsShare&&navigator.canShare({files:[f]})}catch(e){return false}}
+async function sendUrl(){try{await navigator.share({title,url:location.href})}catch(e){if(e.name!=='AbortError')copyUrl()}}
+function closeModal(){if($('dialog').open)$('dialog').close()}
+function externalSaveHelp(){
+ closeModal();
+ openDialog('노래 MP4 저장',p=>{
+   para(p,'현재 브라우저에서는 파일 저장 메뉴를 열 수 없습니다. 아이폰은 재생 주소를 복사한 뒤 Safari에서 열어 다시 노래 저장을 눌러 주세요.');
+   if(isWeb)action(p,'재생 주소 복사',copyUrl);
+   if(!isKakao)action(p,'MP4 다운로드',()=>{closeModal();downloadSong()});
  });
 }
-prepareShare();
-$('share').addEventListener('click',async()=>{
- if(cachedFile&&canShareFile(cachedFile)){
-   try{await navigator.share({files:[cachedFile],title:'선성 예안의 노래 · 송근의 노래'});return}
-   catch(e){if(e.name==='AbortError')return;fallbackShare();return}
+function fallbackShare(){
+ closeModal();
+ openDialog('노래 공유',p=>{
+  para(p,'이 브라우저에서는 노래 파일 직접 공유가 제한됩니다. 재생 주소를 공유하거나 MP4를 저장한 뒤 카카오톡·메일·문자에 첨부하세요.');
+  if(isWeb&&typeof navigator.share==='function')action(p,'재생 주소 공유',()=>{closeModal();sendUrl()});
+  if(isWeb)action(p,'재생 주소 복사',copyUrl);
+  action(p,'노래 MP4 저장',()=>{closeModal();saveSong()});
+ });
+}
+function showPreparing(mode){
+ closeModal();
+ openDialog(mode==='save'?'노래 MP4 저장':'노래 공유',p=>{
+  const msg=document.createElement('p');msg.textContent='노래 파일을 준비하고 있습니다. 잠시 기다려 주세요.';p.append(msg);
+  const b=document.createElement('button');b.className='action';b.textContent='준비 중…';b.disabled=true;p.append(b);
+  prepareShare().then(f=>{
+   if(!p.contains(b))return;
+   if(canShareFile(f)){
+    msg.textContent=mode==='save'?'사진 앱에 저장하려면 “비디오 저장”을, USB 등으로 옮기려면 “파일에 저장”을 선택하세요.':'아래 버튼을 누르면 카카오톡·메일·문자 등 공유 메뉴가 열립니다.';
+    b.disabled=false;b.textContent=mode==='save'?'저장 메뉴 열기':'공유 메뉴 열기';
+    b.addEventListener('click',()=>{closeModal();shareNative(mode)});
+   }else{
+    msg.textContent='현재 브라우저에서 파일 메뉴를 열 수 없습니다.';
+    b.disabled=false;b.textContent='다른 방법 보기';
+    b.addEventListener('click',()=>{closeModal();mode==='save'?externalSaveHelp():fallbackShare()});
+   }
+  });
+ });
+}
+async function shareNative(mode){
+ if(!canShareFile(cachedFile)){showPreparing(mode);return}
+ if(mode==='save')notify('사진 앱에 저장하려면 비디오 저장을 선택하세요.');
+ try{await navigator.share({files:[cachedFile]})}
+ catch(e){if(e.name==='AbortError')return;mode==='save'?externalSaveHelp():fallbackShare()}
+}
+function saveSong(){
+ // iOS WebView may navigate to the video instead of honoring download.
+ if(isIOS){
+  if(canShareFile(cachedFile)){shareNative('save');return}
+  if(supportsShare){showPreparing('save');return}
+  if(isKakao){externalSaveHelp();return}
  }
- if(preparing){if(isWeb&&typeof navigator.share==='function'){await sendUrl();return}notify('노래 공유를 준비 중입니다. 잠시 후 공유 버튼을 다시 눌러 주세요.');return}
- if(isWeb&&typeof navigator.share==='function'){await sendUrl();return}
+ downloadSong();
+}
+$('save').addEventListener('click',saveSong);
+$('share').addEventListener('click',()=>{
+ if(canShareFile(cachedFile)){shareNative('share');return}
+ if(supportsShare){showPreparing('share');return}
+ if(isWeb&&typeof navigator.share==='function'){sendUrl();return}
  fallbackShare();
 });
+if(supportsShare)prepareShare();
 sync();
 </script>
 </body></html>
