@@ -38,6 +38,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 dialog{width:min(90%,440px);max-height:85dvh;overflow:auto;background:#233739;border:1px solid #617778;color:var(--fg);border-radius:17px;padding:22px}dialog::backdrop{background:#000a}dialog h2{font-size:21px;margin:0 0 12px}dialog p{color:#d9e3df;line-height:1.65}dialog .option{display:block;text-align:center;background:#405657;border-radius:10px;padding:12px;margin:9px 0;width:100%;text-decoration:none;color:white}dialog .close{display:block;margin:15px auto 0;text-decoration:underline}
 @media(max-width:350px){.top{padding:18px 14px}.brand{font-size:19px}.track img{width:58px;height:58px}.track strong{font-size:15px}.track{gap:9px}.list-section{padding:20px 14px 0}}
 @media(max-height:650px){.video-window{min-width:180px;width:min(100%,calc((100dvh - 230px)*.665))}.player-top{height:48px}.play{width:54px;height:54px}}
+.audio-entry{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin:0 0 12px;border:1px solid #88b7ad;border-radius:13px;background:#355751;color:#f4f8eb;font-size:17px;font-weight:800;text-decoration:none}.audio-entry svg{width:23px;height:23px}
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@ dialog{width:min(90%,440px);max-height:85dvh;overflow:auto;background:#233739;bo
 <section id="home">
 <header class="top"><div class="brand"><img src="icon-bird-192.png" alt="">송근의 노래</div><button class="install" id="install"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>홈 화면 추가</button></header>
 <div class="hero"><img src="yean-cover.jpg" alt="안동호 호수와 선성수상길"><div class="hero-copy"><h1>고향을 그리는 노래</h1><p>송근의 음악 앨범</p></div></div>
-<section class="list-section"><div class="section-top"><h2>노래 목록</h2><span class="small" id="summary"></span></div><button class="allplay" id="allplay"><svg class="fill" viewBox="0 0 24 24"><path d="M7 3v18l15-9z"/></svg>전체 연속 재생</button><div id="tracks"></div></section>
+<section class="list-section"><div class="section-top"><h2>노래 목록</h2><span class="small" id="summary"></span></div><button class="allplay" id="allplay"><svg class="fill" viewBox="0 0 24 24"><path d="M7 3v18l15-9z"/></svg>전체 연속 재생</button><a class="audio-entry" href="audio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/></svg>음악만 듣기</a><div id="tracks"></div></section>
 <footer class="footer"><button id="albumShare">앨범 주소 공유</button></footer>
 </section>
 <section id="player" hidden>
