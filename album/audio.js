@@ -3,7 +3,7 @@ const base=location.protocol==='file:'? 'https://leejh50-dotcom.github.io/songge
 const albumUrl=new URL('audio.html',base).href;
 const tracks=[
  {title:'그리운 내 고향 도산아',sub:'v1 · v2 통합곡',duration:556.424,cover:'dosan-cover.jpg',audio:'dosan.mp3',poster:'../dosan/poster.jpg',url:'../dosan/',name:'그리운_내고향_도산아_v1_v2_통합본.mp3'},
- {title:'선성 예안의 노래',sub:'',duration:264.004,cover:'yean-cover.jpg',audio:'yean.mp3',poster:'../yean/poster.jpg',url:'../yean/',name:'선성_예안의_노래.mp3'}
+ {title:'선성 예안의 노래',sub:'남성 · 여성 통합곡',duration:513.0,cover:'yean-cover.jpg',audio:'yean.mp3?v=20261222duet',poster:'../yean/poster.jpg',url:'../yean/',name:'선성_예안의_노래.mp3'}
 ];
 const $=id=>document.getElementById(id),audio=$('song'),seek=$('seek');
 const fmt=t=>{const n=Math.max(0,Math.floor(Number(t)||0)); return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
