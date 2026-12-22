@@ -1,4 +1,4 @@
-const CACHE='songgeun-album-v7';
+const CACHE='songgeun-album-v8';
 const SHELL=['./','./index.html','./app.js','./audio.html','./audio.js','./manifest.json','./icon-bird-192.png','./icon-bird-512.png','./dosan-cover.jpg','./yean-cover.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('songgeun-album-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

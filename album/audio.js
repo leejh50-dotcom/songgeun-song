@@ -23,7 +23,7 @@ function sync(){
  const playing=!audio.paused&&!audio.ended;
  $('playIcon').hidden=playing;$('pauseIcon').hidden=!playing;$('play').setAttribute('aria-label',playing?'일시정지':'재생');
  $('trackNumber').textContent=(index+1)+' / '+tracks.length;
- $('modeText').textContent=modes[mode];$('prev').disabled=index===0&&mode!==1;$('next').disabled=index===tracks.length-1&&mode!==1;
+ $('modeText').textContent=modes[mode];$('mode').dataset.repeat=String(mode===1||mode===2);$('mode').setAttribute('aria-label','재생 방식: '+modes[mode]+' (변경)');$('prev').disabled=index===0&&mode!==1;$('next').disabled=index===tracks.length-1&&mode!==1;
  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=playing?'playing':'paused'}catch{}}
 }
 function metadata(){const t=tracks[index];if('mediaSession' in navigator&&'MediaMetadata' in window){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'송근의 노래',album:'고향을 그리는 노래',artwork:[{src:new URL(t.cover,location.href).href,type:'image/jpeg'}]})}catch{}}}
@@ -39,7 +39,23 @@ function choose(i,start=true){
  pause();audio.loop=mode===2;index=i;dragging=false;const t=tracks[i];$('audioCover').src=new URL(t.cover,base).href;$('audioTitle').textContent=t.title;audio.src=mediaUrl(t);audio.preload='metadata';audio.setAttribute('aria-label',t.title);audio.load();loaded=true;
  $('home').hidden=true;$('player').hidden=false;seek.value=0;metadata();sync();window.scrollTo(0,0);if(start)play();
 }
-function changeMode(){mode=(mode+1)%modes.length;audio.loop=mode===2;sync();notify(modes[mode])}
+function setMode(m){mode=m;audio.loop=mode===2;sync()}
+function chooseRepeat(m){
+ openDialog(modes[m],p=>{
+  para(p,m===1?'어느 곡부터 반복할까요? 마지막 곡이 끝나면 첫 곡으로 돌아갑니다.':'반복해서 들을 곡을 선택하세요.');
+  tracks.forEach((t,i)=>action(p,t.title,()=>{closeDialog();setMode(m);choose(i,true)}));
+ });
+}
+function changeMode(){
+ const detail=['마지막 곡까지 재생 후 종료','마지막 곡에서 첫 곡으로 돌아감','현재 곡만 계속 반복','현재 곡이 끝나면 종료'];
+ openDialog('재생 방식 선택',p=>{
+  modes.forEach((label,i)=>{
+   const b=action(p,(mode===i?'✓ ':'')+label,()=>{closeDialog();setMode(i);notify(label)});
+   b.setAttribute('aria-pressed',String(mode===i));b.title=detail[i];
+   const desc=document.createElement('small');desc.textContent=detail[i];desc.style.display='block';desc.style.fontWeight='400';desc.style.fontSize='12px';b.append(desc);
+  });
+ });
+}
 function step(delta){let i=index+delta;if(mode===1)i=(i+tracks.length)%tracks.length;if(i>=0&&i<tracks.length)choose(i,true)}
 function endTrack(){if($('player').hidden)return;if(mode===2){audio.currentTime=0;play();return}if(mode===0&&index<tracks.length-1||mode===1){choose((index+1)%tracks.length,true);return}sync();notify('재생이 끝났습니다.')}
 $('tracks').replaceChildren(...tracks.map((t,i)=>{
@@ -47,10 +63,12 @@ $('tracks').replaceChildren(...tracks.map((t,i)=>{
  const img=document.createElement('img');img.src=t.cover;img.alt='';
  const c=document.createElement('span');c.className='track-copy';const strong=document.createElement('strong');strong.textContent=t.title;
  const small=document.createElement('span');small.className='small';small.textContent=(t.sub?t.sub+' · ':'')+fmt(t.duration);c.append(strong,small);
- const round=document.createElement('span');round.className='round';round.innerHTML='<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>';b.append(img,c,round);b.onclick=()=>{mode=3;choose(i,true)};return b;
+ const round=document.createElement('span');round.className='round';round.innerHTML='<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>';b.append(img,c,round);b.onclick=()=>{setMode(3);choose(i,true)};return b;
 }));
 $('summary').textContent=tracks.length+'곡 · '+fmt(tracks.reduce((s,t)=>s+t.duration,0));
-$('allplay').onclick=()=>{mode=0;choose(0,true)};
+$('allplay').onclick=()=>{setMode(0);choose(0,true)};
+if($('repeatAll'))$('repeatAll').onclick=()=>chooseRepeat(1);
+if($('repeatOne'))$('repeatOne').onclick=()=>chooseRepeat(2);
 $('back').onclick=()=>{pause();$('player').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
 $('play').onclick=()=>audio.paused||audio.ended?play():pause();
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('mode').onclick=changeMode;
