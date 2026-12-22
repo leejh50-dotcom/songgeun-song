@@ -66,7 +66,7 @@ $('tracks').replaceChildren(...tracks.map((t,i)=>{
  const round=document.createElement('span');round.className='round';round.innerHTML='<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>';b.append(img,c,round);b.onclick=()=>{setMode(3);choose(i,true)};return b;
 }));
 $('summary').textContent=tracks.length+'곡 · '+fmt(tracks.reduce((s,t)=>s+t.duration,0));
-$('allplay').onclick=()=>{setMode(0);choose(0,true)};
+if($('allplay'))$('allplay').onclick=()=>{setMode(0);choose(0,true)};
 if($('repeatAll'))$('repeatAll').onclick=()=>chooseRepeat(1);
 if($('repeatOne'))$('repeatOne').onclick=()=>chooseRepeat(2);
 $('back').onclick=()=>{pause();$('player').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
