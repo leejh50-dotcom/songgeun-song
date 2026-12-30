@@ -22,7 +22,7 @@ function sync(){
  seek.max=duration;if(!dragging)seek.value=audio.currentTime||0;
  $('elapsed').textContent=fmt(audio.currentTime);$('total').textContent=fmt(duration);
  const playing=!audio.paused&&!audio.ended;
- $('playIcon').hidden=playing;$('pauseIcon').hidden=!playing;$('play').setAttribute('aria-label',playing?'일시정지':'재생');
+ $('playIcon').toggleAttribute('hidden',playing);$('pauseIcon').toggleAttribute('hidden',!playing);$('play').setAttribute('aria-label',playing?'일시정지':'재생');
  $('trackNumber').textContent=(index+1)+' / '+tracks.length;
  $('modeText').textContent=modes[mode];$('mode').dataset.repeat=String(mode===1||mode===2);$('mode').setAttribute('aria-label','재생 방식: '+modes[mode]+' (변경)');$('prev').disabled=index===0&&mode!==1;$('next').disabled=index===tracks.length-1&&mode!==1;
  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState=playing?'playing':'paused'}catch{}}
@@ -74,7 +74,7 @@ $('back').onclick=()=>{pause();$('player').hidden=true;$('home').hidden=false;wi
 $('play').onclick=()=>audio.paused||audio.ended?play():pause();
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('mode').onclick=changeMode;
 audio.addEventListener('ended',endTrack);
-for(const ev of ['loadedmetadata','durationchange','timeupdate','play','pause','seeked'])audio.addEventListener(ev,sync);
+for(const ev of ['loadedmetadata','durationchange','timeupdate','play','playing','pause','ended','emptied','seeked'])audio.addEventListener(ev,sync);
 audio.addEventListener('error',()=>{if(loaded&&!$('player').hidden)notify('노래 파일을 읽지 못했습니다. 인터넷 또는 기존 곡 주소를 확인해 주세요.')});
 seek.addEventListener('input',()=>{dragging=true;const x=Number(seek.value);$('elapsed').textContent=fmt(x);if(Number.isFinite(audio.duration))audio.currentTime=x});
 seek.addEventListener('change',()=>{dragging=false;sync()});seek.addEventListener('pointerup',()=>{dragging=false;sync()});
