@@ -1,6 +1,6 @@
 'use strict';
 const base=location.protocol==='file:'? 'https://leejh50-dotcom.github.io/songgeun-song/album/':location.href;
-const albumUrl=new URL('./',base).href;
+const albumUrl=new URL('./?cover=dosan',base).href;
 const tracks=[
  {title:'그리운 내 고향 도산아',sub:'v1 · v2 통합곡',duration:556.424,cover:'dosan-cover.jpg',video:'../dosan/dosan.mp4',poster:'../dosan/poster.jpg',url:'../dosan/',name:'그리운_내고향_도산아_v1_v2_통합본.mp4'},
  {title:'선성 예안의 노래',sub:'남성 · 여성 통합곡',duration:513.0,cover:'yean-cover.jpg',video:'../yean/yean.mp4?v=20261222duet4',poster:'../yean/poster.jpg',url:'../yean/',name:'선성_예안의_노래.mp4'}
